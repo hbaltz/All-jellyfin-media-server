@@ -4,6 +4,8 @@
   ones it disabled on every run and re-enables them once Prowlarr's test passes. Indexers disabled by hand stay off.
 - Adds public French/English TV/movie indexers from Prowlarr's catalog that pass Prowlarr's test: MAX_TESTS
   candidates per run, up to MAX_ENABLED active indexers; a failed candidate is retried after RETRY_DAYS.
+- Gives every indexer the "byparr" tag, so Prowlarr can route it through Byparr when it meets a Cloudflare challenge
+  (Prowlarr only uses the proxy then, so the tag is harmless on the others).
 Nothing is ever deleted. --dry-run prints what would change."""
 import atexit, datetime as dt, json, os, re, sys, urllib.error, urllib.request
 
@@ -48,6 +50,14 @@ if not DRY:  # also on a crash or interruption, so an indexer disabled here is n
     atexit.register(lambda: json.dump(state, open(STATE, "w"), indent=1))
 indexers = api("indexer")[1]
 failing = {s["indexerId"]: s for s in api("indexerstatus")[1]}
+byparr = [t["id"] for t in api("tag")[1] if t["label"] == "byparr"]
+
+for i in indexers:
+    if byparr and byparr[0] not in i["tags"]:
+        log(f"tagged {i['name']} byparr")
+        if not DRY:
+            api(f"indexer/{i['id']}?forceSave=true", dict(i, tags=i["tags"] + byparr), "PUT")
+        i["tags"] = i["tags"] + byparr
 
 for i in indexers:
     s = failing.get(i["id"])
@@ -79,7 +89,7 @@ for d in candidates[:MAX_TESTS]:
     if enabled >= MAX_ENABLED:
         break
     d = {k: v for k, v in d.items() if k != "presets"}
-    d.update(enable=True, appProfileId=profile, priority=25, tags=[])
+    d.update(enable=True, appProfileId=profile, priority=25, tags=byparr)
     state["tried"][d["definitionName"]] = f"{NOW:%Y-%m-%d}"
     if not passes_test(d):
         log(f"skipped {d['name']}: test failed, retry in {RETRY_DAYS} days")
