@@ -111,6 +111,8 @@ Prowlarr:
 
 </details>
 
+Radarr and Sonarr tell Jellyfin to refresh its library after every import, upgrade, rename or delete, so a new file shows up within seconds. The connection is in **Settings > Connect > Emby / Jellyfin**: host `jellyfin`, port `8096`, with an API key named `arr` from Jellyfin's **Dashboard > API Keys**.
+
 Seerr reaches Jellyfin at `http://jellyfin:8096` and Sonarr and Radarr by container name.
 
 <details><summary>Screenshot</summary>
@@ -141,6 +143,7 @@ qBittorrent's WebUI port is published on the `gluetun` service, because qBittorr
 | VPN healthy, downloads still at 0 | Check `docker logs qbit-port-sync`; the watchdog re-binds qBittorrent within a minute. |
 | Sonarr or Radarr cannot reach qBittorrent | The host is `gluetun`, not `qbittorrent` or `localhost`. |
 | Imports copy instead of hardlinking | Check the remote path mapping (see [Wiring](#wiring)). |
+| A finished download never shows up in Jellyfin | If the file is still only in `downloads/`, Radarr or Sonarr did not grab it (it was added by hand in qBittorrent): import it from *Wanted > Manual Import*. Otherwise click *Test* on the Jellyfin connection. |
 | An indexer never shows up in Sonarr or Radarr | Its test failed in Prowlarr (*System > Logs*). For a Cloudflare error, check that it has the `byparr` tag. |
 | Jellyfin unreachable away from home | Turn Tailscale on on the device; `docker exec tailscale tailscale status` on the server should list it. |
 
