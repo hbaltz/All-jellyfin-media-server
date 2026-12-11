@@ -64,10 +64,6 @@ services:
       - NET_ADMIN
     ports:
       - 8080:8080
-      - 51820:51820
-      - 51820:51820/udp
-      - 46931:46931
-      - 46931:46931/udp
     environment:
       # Gluetun's ProtonVPN provider picks a random French P2P server on every reconnect,
       # so a single dead server cannot stop the downloads.
