@@ -26,7 +26,7 @@ La stack se trouve dans [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
 | <img src="docs/logos/cleanuparr.png" width="32" height="32" alt=""> | [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) | supprime les téléchargements bloqués et relance la recherche | `http://media-server:11011` |
 | <img src="docs/logos/tailscale.svg" width="32" height="32" alt=""> | [Tailscale](https://tailscale.com) | met le serveur sur mon tailnet sous le nom `media-server` | |
 
-`media-server` répond sur tout appareil où Tailscale est actif. À la maison, l'adresse locale `192.168.0.29` marche aussi.
+`media-server` est le nom du serveur sur le tailnet (`TS_HOSTNAME` dans `.env`) et répond sur tout appareil où Tailscale est actif. À la maison, l'adresse locale `192.168.0.29` marche aussi.
 
 Les données sont dans `COMMON_PATH` (`/home/user/Isyrr`) :
 

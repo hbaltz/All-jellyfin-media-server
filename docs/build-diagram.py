@@ -152,7 +152,7 @@ row4 = 500
 body = []
 # Zones
 body.append('<rect class="host" x="208" y="76" width="687" height="632" rx="18"/>')
-body.append('<text class="zone-label" x="245" y="93">media-server · Docker host</text>')
+body.append('<text class="zone-label" x="245" y="93">Docker host</text>')
 body.append('<rect class="vpn-zone" x="452" y="282" width="206" height="162" rx="14"/>')
 body.append(tile(462, 288, ["gluetun"], size=20))
 body.append('<text class="vpn-label" x="488" y="303">Gluetun · kill switch</text>')
@@ -299,14 +299,14 @@ DESC = (
 )
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 730" width="1120" height="730" role="img" aria-labelledby="t d">
-<title id="t">media-server media server architecture</title>
+<title id="t">Home media server architecture</title>
 <desc id="d">{DESC}</desc>
 <style>{STYLE}</style>
 <defs>{MARKERS}
 <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dy="1.5"/><feComponentTransfer><feFuncA type="linear" slope=".12"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect class="bg" width="1120" height="730"/>
-<text class="heading" x="20" y="36">media-server</text>
+<text class="heading" x="20" y="36">Home media server</text>
 <text class="subheading" x="20" y="57">how a request becomes something to watch</text>
 <g transform="translate(0 12)">
 {chr(10).join(body)}

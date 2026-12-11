@@ -26,7 +26,7 @@ The stack lives in [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
 | <img src="docs/logos/cleanuparr.png" width="32" height="32" alt=""> | [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) | removes stuck downloads and searches again | `http://media-server:11011` |
 | <img src="docs/logos/tailscale.svg" width="32" height="32" alt=""> | [Tailscale](https://tailscale.com) | puts the server on my tailnet as `media-server` | |
 
-`media-server` resolves on any device with Tailscale on. At home, the LAN address `192.168.0.29` works too.
+`media-server` is the server's name on the tailnet (`TS_HOSTNAME` in `.env`) and resolves on any device with Tailscale on. At home, the LAN address `192.168.0.29` works too.
 
 Data lives in `COMMON_PATH` (`/home/user/Isyrr`):
 
