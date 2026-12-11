@@ -12,19 +12,19 @@ La stack se trouve dans [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
 
 | | Service | Rôle | Adresse |
 |:-:|---|---|---|
-| <img src="https://jellyfin.org/images/logo.svg" height="26"> | [Jellyfin](https://jellyfin.org) | serveur multimédia | `http://media-server:8096` |
-| <img src="https://raw.githubusercontent.com/Fallenbagel/jellyseerr/develop/public/logo_full.svg" height="26"> | [Seerr](https://github.com/seerr-team/seerr) | demandes | `http://media-server:5055` |
-| <img src="https://raw.githubusercontent.com/qdm12/gluetun/master/title.svg" height="26"> | [Gluetun](https://github.com/qdm12/gluetun) | tunnel ProtonVPN WireGuard avec redirection de port ; qBittorrent utilise son réseau | |
-| <img src="https://a.fsdn.com/allura/p/qbittorrent/icon?1518743661?&w=90" height="26"> | [qBittorrent](https://www.qbittorrent.org) | client torrent, uniquement via le VPN | `http://media-server:8080` |
-| | qbit-port-sync | applique le port redirigé dans qBittorrent et le ré-attache si besoin | |
-| <img src="https://prowlarr.com/logo/128.png" height="26"> | [Prowlarr](https://prowlarr.com) | gestionnaire d'indexeurs | `http://media-server:9696` |
-| <img src="https://raw.githubusercontent.com/ThePhaseless/Byparr/main/icon/logo-byparr.svg" height="26"> | [Byparr](https://github.com/ThePhaseless/Byparr) | contournement Cloudflare pour Prowlarr | interne, `:8191` |
-| <img src="https://github.com/Morzomb/All-jellyfin-media-server/raw/Main/image/sonarr/sonarr.png" height="26"> | [Sonarr](https://sonarr.tv) | séries | `http://media-server:8989` |
-| <img src="https://warlord0blog.files.wordpress.com/2022/01/radarr_logo-1.png" height="26"> | [Radarr](https://radarr.video) | films | `http://media-server:7878` |
-| <img src="https://www.bazarr.media/assets/img/logo.png" height="26"> | [Bazarr](https://www.bazarr.media) | sous-titres | `http://media-server:6767` |
-| | [Translatarr](https://github.com/aleknomu/translatarr) | traduit les sous-titres que Bazarr ne trouve pas | `http://media-server:6868` |
-| <img src="https://raw.githubusercontent.com/Cleanuparr/Cleanuparr/main/Logo/logo.svg" height="26"> | [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) | supprime les téléchargements bloqués et relance la recherche | `http://media-server:11011` |
-| | [Tailscale](https://tailscale.com) | met le serveur sur mon tailnet sous le nom `media-server` | |
+| <img src="docs/logos/jellyfin.svg" width="32" height="32" alt=""> | [Jellyfin](https://jellyfin.org) | serveur multimédia | `http://media-server:8096` |
+| <img src="docs/logos/seerr.svg" width="32" height="32" alt=""> | [Seerr](https://github.com/seerr-team/seerr) | demandes | `http://media-server:5055` |
+| <img src="docs/logos/gluetun.svg" width="32" height="32" alt=""> | [Gluetun](https://github.com/qdm12/gluetun) | tunnel ProtonVPN WireGuard avec redirection de port ; qBittorrent utilise son réseau | |
+| <img src="docs/logos/qbittorrent.svg" width="32" height="32" alt=""> | [qBittorrent](https://www.qbittorrent.org) | client torrent, uniquement via le VPN | `http://media-server:8080` |
+| <img src="docs/logos/qbittorrent.svg" width="32" height="32" alt=""> | qbit-port-sync | applique le port redirigé dans qBittorrent et le ré-attache si besoin | |
+| <img src="docs/logos/prowlarr.svg" width="32" height="32" alt=""> | [Prowlarr](https://prowlarr.com) | gestionnaire d'indexeurs | `http://media-server:9696` |
+| <img src="docs/logos/byparr.svg" width="32" height="32" alt=""> | [Byparr](https://github.com/ThePhaseless/Byparr) | contournement Cloudflare pour Prowlarr | interne, `:8191` |
+| <img src="docs/logos/sonarr.svg" width="32" height="32" alt=""> | [Sonarr](https://sonarr.tv) | séries | `http://media-server:8989` |
+| <img src="docs/logos/radarr.svg" width="32" height="32" alt=""> | [Radarr](https://radarr.video) | films | `http://media-server:7878` |
+| <img src="docs/logos/bazarr.svg" width="32" height="32" alt=""> | [Bazarr](https://www.bazarr.media) | sous-titres | `http://media-server:6767` |
+| <img src="docs/logos/translatarr.svg" width="32" height="32" alt=""> | [Translatarr](https://github.com/aleknomu/translatarr) | traduit les sous-titres que Bazarr ne trouve pas | `http://media-server:6868` |
+| <img src="docs/logos/cleanuparr.png" width="32" height="32" alt=""> | [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) | supprime les téléchargements bloqués et relance la recherche | `http://media-server:11011` |
+| <img src="docs/logos/tailscale.svg" width="32" height="32" alt=""> | [Tailscale](https://tailscale.com) | met le serveur sur mon tailnet sous le nom `media-server` | |
 
 `media-server` répond sur tout appareil où Tailscale est actif. À la maison, l'adresse locale `192.168.0.29` marche aussi.
 
