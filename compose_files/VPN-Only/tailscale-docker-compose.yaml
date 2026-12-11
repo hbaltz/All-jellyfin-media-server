@@ -1,15 +1,15 @@
 services:
 
   # ── TAILSCALE ─────────────────────────────────────────────
-  # Runs in the host's network like a host install, so the server is "media-server" on the tailnet and every
-  # published port (Jellyfin, Seerr, the *arrs) answers at http://media-server:<port> with no port open on the router.
+  # Runs in the host's network like a host install, so the server joins the tailnet as TS_HOSTNAME and every
+  # published port (Jellyfin, Seerr, the *arrs) answers at http://<TS_HOSTNAME>:<port> with no port open on the router.
   tailscale:
     image: tailscale/tailscale:latest
     container_name: tailscale
     network_mode: host
     environment:
       - TS_AUTHKEY=${TS_AUTHKEY}  # only used for the first login; the node then lives in the state dir
-      - TS_HOSTNAME=media-server
+      - TS_HOSTNAME=${TS_HOSTNAME:-media-server}
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=false
       - TS_ACCEPT_DNS=false       # leave the host's DNS alone
