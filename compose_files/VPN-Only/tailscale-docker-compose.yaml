@@ -1,20 +1,18 @@
 services:
 
   # ── TAILSCALE ─────────────────────────────────────────────
+  # Runs in the host's network, like a host install: the server is "media-server" on the tailnet and every
+  # published port (Jellyfin, Seerr, the *arrs) is reachable at http://media-server:<port>. No router port opened.
   tailscale:
     image: tailscale/tailscale:latest
     container_name: tailscale
-    hostname: media-server
-    ports:
-      - 8096:8096
-      - 8920:8920
-      - 7359:7359/udp
-      - 1900:1900/udp
-      - 5055:5055
+    network_mode: host
     environment:
-      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_AUTHKEY=${TS_AUTHKEY}  # only used for the first login; the node then lives in the state dir
+      - TS_HOSTNAME=media-server
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=false
+      - TS_ACCEPT_DNS=false       # leave the host's DNS alone
     volumes:
       - ${COMMON_PATH}/configs/tailscale:/var/lib/tailscale
       - /dev/net/tun:/dev/net/tun
@@ -27,9 +25,9 @@ services:
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:latest
     container_name: jellyfin
-    network_mode: service:tailscale
-    depends_on:
-      - tailscale
+    ports:
+      - 8096:8096
+      - 7359:7359/udp             # client auto-discovery on the LAN
     environment:
       - PUID=0
       - PGID=0
@@ -49,9 +47,8 @@ services:
     image: ghcr.io/seerr-team/seerr:latest
     init: true
     container_name: jellyseerr
-    network_mode: service:tailscale
-    depends_on:
-      - tailscale
+    ports:
+      - 5055:5055
     environment:
       - LOG_LEVEL=debug
       - TZ=${TZ}
