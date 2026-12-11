@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (SVG markup stays on one line per element so it reads like the drawing)
-"""Build docs/architecture.svg from the logos in docs/logos.
+"""Build docs/stack-diagram.svg from the logos in docs/logos.
 
 GitHub shows the SVG as an image, which cannot load outside files, so every logo is embedded as base64.
 Boxes sit on a fixed grid of columns and rows, and every arrow is horizontal or vertical.
@@ -313,6 +313,6 @@ svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 730" width="
 </g>
 </svg>
 """
-output = REPO / "docs" / "architecture.svg"
+output = REPO / "docs" / "stack-diagram.svg"
 output.write_text(svg)
 print(f"{output} {len(svg) // 1024} KB")

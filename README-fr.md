@@ -6,7 +6,7 @@ Ma stack Jellyfin et *arr auto-hébergée, dans un seul fichier compose. Chaque 
 
 La stack se trouve dans [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
 
-<p align="center"><img src="docs/architecture.svg" width="100%" alt="Architecture : on accède à Seerr et Jellyfin via Tailscale ; Seerr transmet les demandes à Sonarr/Radarr, qui cherchent sur les trackers via Prowlarr (Byparr pour Cloudflare) et envoient les torrents à qBittorrent dans le tunnel ProtonVPN de Gluetun ; les téléchargements sont liés en dur dans la bibliothèque et diffusés par Jellyfin"></p>
+<p align="center"><img src="docs/stack-diagram.svg" width="100%" alt="Architecture : on accède à Seerr et Jellyfin via Tailscale ; Seerr transmet les demandes à Sonarr/Radarr, qui cherchent sur les trackers via Prowlarr (Byparr pour Cloudflare) et envoient les torrents à qBittorrent dans le tunnel ProtonVPN de Gluetun ; les téléchargements sont liés en dur dans la bibliothèque et diffusés par Jellyfin"></p>
 
 ## Services
 

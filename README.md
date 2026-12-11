@@ -6,7 +6,7 @@ My self-hosted Jellyfin and *arr stack, in one compose file. Every download goes
 
 The stack lives in [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
 
-<p align="center"><img src="docs/architecture.svg" width="100%" alt="Architecture: you reach Seerr and Jellyfin over Tailscale; Seerr asks Sonarr/Radarr, which search trackers through Prowlarr (Byparr for Cloudflare) and send torrents to qBittorrent inside Gluetun's ProtonVPN tunnel; downloads are hardlinked into the library and streamed by Jellyfin"></p>
+<p align="center"><img src="docs/stack-diagram.svg" width="100%" alt="Architecture: you reach Seerr and Jellyfin over Tailscale; Seerr asks Sonarr/Radarr, which search trackers through Prowlarr (Byparr for Cloudflare) and send torrents to qBittorrent inside Gluetun's ProtonVPN tunnel; downloads are hardlinked into the library and streamed by Jellyfin"></p>
 
 ## Services
 
