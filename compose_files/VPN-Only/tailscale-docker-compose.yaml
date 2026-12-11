@@ -72,20 +72,18 @@ services:
       - 46931:46931
       - 46931:46931/udp
     environment:
-      - VPN_SERVICE_PROVIDER=custom
+      # Built-in ProtonVPN provider instead of one pinned server: on every reconnect Gluetun picks a
+      # random P2P server, so one dead server/endpoint can no longer take downloads down for days.
+      - VPN_SERVICE_PROVIDER=protonvpn
       - VPN_TYPE=wireguard
-      - VPN_ENDPOINT_IP=${ENDPOINT_IP}
-      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDR}
-      - VPN_ENDPOINT_PORT=${ENDPOINT_PORT}
-      - VPN_DNS_ADDRESS=${DNS_ADDRESS}
-      - WIREGUARD_PUBLIC_KEY=${PUBLIC_KEY}
       - WIREGUARD_PRIVATE_KEY=${PRIVATE_KEY}
+      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDR}
+      - SERVER_COUNTRIES=France
+      - PORT_FORWARD_ONLY=on
       - VPN_PORT_FORWARDING=on
-      - VPN_PORT_FORWARDING_PROVIDER=protonvpn
       - VPN_PORT_FORWARDING_STATUS_FILE=/tmp/gluetun/forwarded_port
       - TZ=${TZ}
       - UPDATER_PERIOD=24h
-      - VPN_COUNTRY=NL
     restart: always
     volumes:
       - ${COMMON_PATH}:${COMMON_PATH}
