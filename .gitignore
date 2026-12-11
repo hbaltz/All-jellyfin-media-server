@@ -1,12 +1,4 @@
-.gitignore
-.git
-
-# /image
-
-# Secrets — never commit real .env files (VPN credentials, WireGuard keys, TS_AUTHKEY)
+# Secrets: never commit real .env files (WireGuard key, TS_AUTHKEY)
 .env
 **/.env
 !**/.env.example
-
-# Local helper scripts pulled down at install time
-get-docker.sh
