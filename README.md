@@ -2,33 +2,39 @@
 
 [Français](README-fr.md)
 
-My self-hosted Jellyfin + *arr stack: one compose file, everything downloaded through ProtonVPN, Jellyfin reachable over Tailscale. Started as a fork of [Morzomb/All-jellyfin-media-server](https://github.com/Morzomb/All-jellyfin-media-server) (MIT).
+My self-hosted Jellyfin and *arr stack. One compose file runs it all, every download goes through ProtonVPN, and Tailscale makes Jellyfin and Seerr reachable from anywhere. It started as a fork of [Morzomb/All-jellyfin-media-server](https://github.com/Morzomb/All-jellyfin-media-server) (MIT); the Byparr setup, the Tailscale approach and the screenshots come from [AlekNomu/jellyfin-media-server](https://github.com/AlekNomu/jellyfin-media-server).
 
-Everything lives in [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
+The stack lives in [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
+
+<p align="center"><img src="docs/architecture.svg" width="100%" alt="Architecture: you reach Seerr and Jellyfin over Tailscale; Seerr asks Sonarr/Radarr, which search trackers through Prowlarr (Byparr for Cloudflare) and send torrents to qBittorrent inside Gluetun's ProtonVPN tunnel; downloads are hardlinked into the library and streamed by Jellyfin"></p>
 
 ## Services
 
-| Service | Role | Address |
-|---|---|---|
-| Jellyfin | media player | `http://media-server:8096` (tailnet) |
-| Jellyseerr | requests | `http://media-server:5055` (tailnet) |
-| Tailscale | tailnet node `media-server`, network for Jellyfin + Jellyseerr | - |
-| Gluetun | ProtonVPN WireGuard + port forwarding, network for qBittorrent | - |
-| qBittorrent | downloads (VPN only) | `http://<host>:8080` |
-| qbit-port-sync | sets the forwarded port in qBittorrent, re-binds it if needed | - |
-| Prowlarr | indexers | `http://<host>:9696` |
-| FlareSolverr | Cloudflare solver for Prowlarr | `http://<host>:8191` |
-| Sonarr / Radarr | TV / movies | `http://<host>:8989` / `:7878` |
-| Bazarr / Translatarr | subtitles / subtitle translation | `http://<host>:6767` / `:6868` |
-| Cleanuparr | removes stuck downloads, re-searches | `http://<host>:11011` |
+| | Service | Role | Address |
+|:-:|---|---|---|
+| <img src="https://jellyfin.org/images/logo.svg" height="26"> | [Jellyfin](https://jellyfin.org) | media server | `http://media-server:8096` |
+| <img src="https://raw.githubusercontent.com/Fallenbagel/jellyseerr/develop/public/logo_full.svg" height="26"> | [Seerr](https://github.com/seerr-team/seerr) | requests | `http://media-server:5055` |
+| <img src="https://raw.githubusercontent.com/qdm12/gluetun/master/title.svg" height="26"> | [Gluetun](https://github.com/qdm12/gluetun) | ProtonVPN WireGuard tunnel with port forwarding; qBittorrent uses its network | |
+| <img src="https://a.fsdn.com/allura/p/qbittorrent/icon?1518743661?&w=90" height="26"> | [qBittorrent](https://www.qbittorrent.org) | torrent client, VPN only | `http://media-server:8080` |
+| | qbit-port-sync | applies the forwarded port in qBittorrent and re-binds it when needed | |
+| <img src="https://prowlarr.com/logo/128.png" height="26"> | [Prowlarr](https://prowlarr.com) | indexer manager | `http://media-server:9696` |
+| <img src="https://raw.githubusercontent.com/ThePhaseless/Byparr/main/icon/logo-byparr.svg" height="26"> | [Byparr](https://github.com/ThePhaseless/Byparr) | Cloudflare solver for Prowlarr | internal, `:8191` |
+| <img src="https://github.com/Morzomb/All-jellyfin-media-server/raw/Main/image/sonarr/sonarr.png" height="26"> | [Sonarr](https://sonarr.tv) | TV shows | `http://media-server:8989` |
+| <img src="https://warlord0blog.files.wordpress.com/2022/01/radarr_logo-1.png" height="26"> | [Radarr](https://radarr.video) | movies | `http://media-server:7878` |
+| <img src="https://www.bazarr.media/assets/img/logo.png" height="26"> | [Bazarr](https://www.bazarr.media) | subtitles | `http://media-server:6767` |
+| | [Translatarr](https://github.com/aleknomu/translatarr) | translates subtitles Bazarr cannot find | `http://media-server:6868` |
+| <img src="https://raw.githubusercontent.com/Cleanuparr/Cleanuparr/main/Logo/logo.svg" height="26"> | [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) | removes stuck downloads and searches again | `http://media-server:11011` |
+| | [Tailscale](https://tailscale.com) | puts the server on my tailnet as `media-server` | |
 
-Data in `COMMON_PATH` (`/home/user/Isyrr`):
+`media-server` resolves on any device with Tailscale on. At home, the LAN address `192.168.0.29` works too.
+
+Data lives in `COMMON_PATH` (`/home/user/Isyrr`):
 
 ```
-configs/                 app configs (backed up by update-stack.sh)
-qbittorrent/downloads/   radarr/ and sonarr/ categories
-radarr/movies/           movie library  (Jellyfin "Movies")
-sonarr/tv/               TV library     (Jellyfin "Shows")
+configs/                   app configs (backed up by update-stack.sh)
+qbittorrent/downloads/     radarr/ and sonarr/ categories
+radarr/movies/             movie library  (Jellyfin "Movies")
+sonarr/tv/                 TV library     (Jellyfin "Shows")
 scripts/qbit-port-sync.sh  holds the qBittorrent login, kept out of git
 ```
 
@@ -36,7 +42,7 @@ scripts/qbit-port-sync.sh  holds the qBittorrent login, kept out of git
 
 ```bash
 cd compose_files/VPN-Only/
-cp .env.example .env        # fill COMMON_PATH, TS_AUTHKEY, PRIVATE_KEY
+cp .env.example .env        # fill COMMON_PATH, PRIVATE_KEY and, for the first start, TS_AUTHKEY
 docker compose -f tailscale-docker-compose.yaml up -d
 crontab -e                  # add the two lines below
 ```
@@ -46,33 +52,100 @@ crontab -e                  # add the two lines below
 17 */6 * * * flock -n /tmp/indexer-janitor.lock /home/user/All-jellyfin-media-server/compose_files/VPN-Only/indexer-janitor.py >> /home/user/backups/indexer-janitor.log 2>&1
 ```
 
+## Tailscale
+
+The `tailscale` container uses the host's network, so it behaves like a host install without needing sudo. Every published port is reachable at `http://media-server:<port>` and no router port is open. The node's identity is stored in `configs/tailscale`; `TS_AUTHKEY` ([admin > Keys](https://login.tailscale.com/admin/settings/keys)) is only read on the first login.
+
+1. Install the Tailscale app on the phone, laptop and TV, and sign in with the same account. MagicDNS is on by default, so `http://media-server:8096` works from anywhere.
+2. In the [admin console](https://login.tailscale.com/admin/machines), open `media-server` > **⋯** > **Disable key expiry**. Otherwise the server drops off the tailnet after 180 days.
+3. In the Jellyfin apps, set the server address to `http://media-server:8096`. The same address then works at home and away.
+
 ## VPN
 
-Gluetun uses its ProtonVPN provider (France, port-forwarding servers) and picks a new server on every reconnect, so one dead server can't stop downloads.
+Gluetun uses its ProtonVPN provider, limited to French servers that allow port forwarding, and picks a different server on each reconnect, so one dead server cannot stop the downloads. qBittorrent shares Gluetun's network and has no Internet access when the tunnel is down.
 
-**Downloads at 0 and `GlueTun-VPN` unhealthy on every server** = Proton no longer accepts the key (expired subscription or revoked config). Make a new one:
+If downloads sit at 0 and `GlueTun-VPN` is unhealthy on every server it tries, Proton no longer accepts the key (the subscription ended or the config was revoked). Create a new one:
 
-1. account.proton.me: check the VPN Plus subscription is active.
-2. **Downloads** > **WireGuard configuration**: platform **GNU/Linux**, **NAT-PMP (Port Forwarding) ON**, any France P2P server, **Create**.
-3. Copy the `PrivateKey` value into `PRIVATE_KEY=` in `.env` (and `Address` into `WIREGUARD_ADDR` if it is not `10.2.0.2/32`).
-4. `docker compose -f tailscale-docker-compose.yaml up -d --force-recreate gluetun qbittorrent qbit-port-sync`
-5. `docker logs -f GlueTun-VPN` must show `Public IP address is ...` then `port forwarded is ...`.
+1. On account.proton.me, check that the VPN Plus subscription is active.
+2. Go to **Downloads** > **WireGuard configuration**, choose platform **GNU/Linux**, turn **NAT-PMP (Port Forwarding)** on, pick any French P2P server and click **Create**.
+3. Copy the `PrivateKey` value into `PRIVATE_KEY=` in `.env`. If `Address` is not `10.2.0.2/32`, copy it into `WIREGUARD_ADDR`.
+4. Run `docker compose -f tailscale-docker-compose.yaml up -d --force-recreate gluetun qbittorrent qbit-port-sync`.
+5. `docker logs -f GlueTun-VPN` should print `Public IP address is ...` and then `port forwarded is ...`.
 
-qbit-port-sync writes the forwarded port into qBittorrent. Its watchdog ([`qbit-port-watch.sh`](compose_files/VPN-Only/qbit-port-watch.sh)) checks every minute that qBittorrent listens on the VPN address and re-binds it if not (qBittorrent started before WireGuard, reconnect, new port).
+<details><summary>Screenshots</summary>
+
+<img src="docs/images/vpn/protonvpn-1.png" width="600" alt="Downloads in the Proton VPN menu">
+<img src="docs/images/vpn/protonvpn-2.png" width="600" alt="WireGuard configuration: GNU/Linux, NAT-PMP on">
+<img src="docs/images/vpn/protonvpn-3.png" width="600" alt="Generated WireGuard configuration">
+
+</details>
+
+qbit-port-sync writes the forwarded port into qBittorrent. Its watchdog, [`qbit-port-watch.sh`](compose_files/VPN-Only/qbit-port-watch.sh), checks every minute that qBittorrent listens on the VPN address and re-binds it when it does not. That happens when qBittorrent starts before WireGuard, after a reconnect, or when the port changes.
 
 ## Wiring
 
-- **qBittorrent**: categories `radarr` and `sonarr` (save paths `/downloads/radarr`, `/downloads/sonarr`).
-- **Sonarr / Radarr**: download client qBittorrent, host `gluetun`, port `8080`. Root folders `/home/user/Isyrr/sonarr/tv` and `/home/user/Isyrr/radarr/movies`.
-- **Hardlinks** (no copy, no double disk use): *Use Hardlinks instead of Copy* ON, plus **Settings > Download Clients > Remote Path Mappings**: host `gluetun`, remote `/downloads/`, local `/home/user/Isyrr/qbittorrent/downloads/`. Without the mapping, `/downloads` and the library are different mounts and the import falls back to copying.
-- **Prowlarr**: apps `http://sonarr:8989` and `http://radarr:7878`; FlareSolverr `http://flaresolverr:8191`. [`indexer-janitor.py`](compose_files/VPN-Only/indexer-janitor.py) disables indexers dead for 7 days, re-enables them when they work again, and adds working public FR/EN indexers (max 30). `--dry-run` shows what it would do.
-- **Jellyseerr**: Jellyfin `http://localhost:8096`, Sonarr/Radarr by container name.
-- **Cleanuparr**: qBittorrent `http://gluetun:8080`, Sonarr `http://sonarr:8989`, Radarr `http://radarr:7878`; Queue Cleaner + Seeker on. Download Cleaner deletes torrents after ratio 1.1 or 7 days of seeding (the library is never touched).
-- **Jellyfin plugins**: Intro Skipper, Trakt, AniDB, AniList, Chapter Segments Provider, Jellyfin Enhanced, Playback Reporting, Subtitle Extract, TMDb Box Sets, Home Screen Sections (+ File Transformation, Plugin Pages). Seerr URL inside Jellyfin plugins is `http://localhost:5055` (same Tailscale network namespace).
-- Containers on the Tailscale or Gluetun network publish their ports on `tailscale` / `gluetun`, not on themselves.
+qBittorrent has two categories, `radarr` and `sonarr`, saving to `/downloads/radarr` and `/downloads/sonarr`.
+
+Sonarr and Radarr use qBittorrent as their download client, with host `gluetun` and port `8080`. Their root folders are `/home/user/Isyrr/sonarr/tv` and `/home/user/Isyrr/radarr/movies`.
+
+<details><summary>Screenshots</summary>
+
+<img src="docs/images/radarr/download-client.png" width="445" alt="qBittorrent download client in Radarr">
+<img src="docs/images/sonarr/download-client.png" width="445" alt="qBittorrent download client in Sonarr">
+
+</details>
+
+Imports are hardlinks, so a finished download takes no extra space. That needs *Use Hardlinks instead of Copy* on, plus a remote path mapping in **Settings > Download Clients**: host `gluetun`, remote `/downloads/`, local `/home/user/Isyrr/qbittorrent/downloads/`. Without the mapping, Sonarr and Radarr see `/downloads` and the library as two mounts, the hardlink fails and they copy the file.
+
+Prowlarr:
+
+- **Settings > Indexers > + > FlareSolverr** (Byparr speaks the same API): name `Byparr`, tag `byparr`, host `http://byparr:8191/`, request timeout `120` (under *Show Advanced*). Prowlarr only sends a request through Byparr when the indexer answers with a Cloudflare challenge, so every indexer carries the tag.
+- **Settings > Apps**: Sonarr `http://sonarr:8989` and Radarr `http://radarr:7878`, Prowlarr server `http://prowlarr:9696`, with the API key from each app's *Settings > General*.
+- Prowlarr and Byparr resolve names through `1.1.1.1`, because French ISPs block tracker domains in their DNS.
+- [`indexer-janitor.py`](compose_files/VPN-Only/indexer-janitor.py) runs every 6 hours from cron. It tags every indexer `byparr`, disables an indexer after 7 days without a successful query and re-enables it once its test passes, and adds public French or English indexers that pass a real search, up to 30. `--dry-run` prints what it would change.
+
+<details><summary>Screenshots</summary>
+
+<img src="docs/images/prowlarr/byparr.png" width="440" alt="Byparr indexer proxy in Prowlarr">
+<img src="docs/images/prowlarr/app.png" width="440" alt="Radarr app in Prowlarr">
+
+</details>
+
+Seerr reaches Jellyfin at `http://jellyfin:8096` and Sonarr and Radarr by container name.
+
+<details><summary>Screenshot</summary>
+
+<img src="docs/images/seerr/services.png" width="600" alt="Radarr and Sonarr services in Seerr">
+
+</details>
+
+Cleanuparr talks to qBittorrent at `http://gluetun:8080`, Sonarr at `http://sonarr:8989` and Radarr at `http://radarr:7878`, with the Queue Cleaner and the Seeker on. Its Download Cleaner deletes a torrent after a ratio of 1.1 or 7 days of seeding and never touches the library.
+
+<details><summary>Screenshots</summary>
+
+<img src="docs/images/cleanuparr/download-client.png" width="500" alt="qBittorrent in Cleanuparr">
+<img src="docs/images/cleanuparr/media-managers.png" width="500" alt="Sonarr and Radarr in Cleanuparr">
+<img src="docs/images/cleanuparr/blocklist.png" width="500" alt="Blocklist settings in Cleanuparr">
+
+</details>
+
+Jellyfin runs Intro Skipper, Trakt, AniDB, AniList, Chapter Segments Provider, Jellyfin Enhanced, Playback Reporting, Subtitle Extract, TMDb Box Sets and Home Screen Sections, which also needs File Transformation and Plugin Pages. Jellyfin Enhanced and Home Screen Sections reach Seerr at `http://jellyseerr:5055`; the external Seerr URL is `http://192.168.0.29:5055`.
+
+qBittorrent's WebUI port is published on the `gluetun` service, because qBittorrent runs in Gluetun's network.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Downloads at 0 and `GlueTun-VPN` unhealthy | Renew the Proton WireGuard key (see [VPN](#vpn)). |
+| VPN healthy, downloads still at 0 | Check `docker logs qbit-port-sync`; the watchdog re-binds qBittorrent within a minute. |
+| Sonarr or Radarr cannot reach qBittorrent | The host is `gluetun`, not `qbittorrent` or `localhost`. |
+| Imports copy instead of hardlinking | Check the remote path mapping (see [Wiring](#wiring)). |
+| An indexer never shows up in Sonarr or Radarr | Its test failed in Prowlarr (*System > Logs*). For a Cloudflare error, check that it has the `byparr` tag. |
+| Jellyfin unreachable away from home | Turn Tailscale on on the device; `docker exec tailscale tailscale status` on the server should list it. |
 
 ## Updates and backups
 
-[`update-stack.sh`](compose_files/VPN-Only/update-stack.sh) runs at every boot: pulls images and, only if one changed, stops the stack, backs up `configs/` and `scripts/` to `~/backups/stack-<date>.tar` (3 kept), then recreates the containers. Run it by hand to update now.
+[`update-stack.sh`](compose_files/VPN-Only/update-stack.sh) runs at every boot. It pulls the images and, only when one changed, stops the stack, backs up `configs/` and `scripts/` to `~/backups/stack-<date>.tar` (the 3 newest are kept) and recreates the containers. Run it by hand to update right away.
 
-Restore an app: stop the stack, move its folder aside, `tar -xf ~/backups/stack-<date>.tar -C /home/user/Isyrr configs/<app>` (as root).
+To restore one app, stop the stack, move its folder aside and run `tar -xf ~/backups/stack-<date>.tar -C /home/user/Isyrr configs/<app>` as root.

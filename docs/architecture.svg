@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-labelledby="t d">
+  <title id="t">media-server media server architecture</title>
+  <desc id="d">You reach Seerr and Jellyfin over Tailscale. Seerr sends requests to Sonarr and Radarr, which search public trackers through Prowlarr (Byparr solves Cloudflare challenges) and send torrents to qBittorrent. qBittorrent lives inside Gluetun's network and only reaches the Internet through the ProtonVPN WireGuard tunnel. Finished downloads are hardlinked into the library on the same disk, and Jellyfin streams them. Bazarr and Translatarr add subtitles, Cleanuparr removes stuck downloads, cron updates the stack and keeps the indexers healthy.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .bg { fill: #ffffff; }
+    .host { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.2; }
+    .box { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; }
+    .ts { fill: #eef1ff; stroke: #6e7bff; stroke-width: 1.2; }
+    .vpnbox { fill: #eafaf0; stroke: #1a7f37; stroke-width: 1.4; stroke-dasharray: 6 4; }
+    .vpnext { fill: #eafaf0; stroke: #1a7f37; stroke-width: 1.4; }
+    .disk { fill: #fff8e6; stroke: #bf8700; stroke-width: 1.2; }
+    .h { fill: #1f2328; font-size: 17px; font-weight: 700; }
+    .t { fill: #1f2328; font-size: 14px; font-weight: 600; }
+    .s { fill: #59636e; font-size: 11.5px; }
+    .lbl { fill: #1f2328; font-size: 11.5px; font-weight: 600; }
+    .flow { stroke: #0969da; stroke-width: 2; fill: none; }
+    .vpn { stroke: #1a7f37; stroke-width: 2.4; fill: none; }
+    .dsk { stroke: #bf8700; stroke-width: 2.2; fill: none; }
+    .aux { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 4 3; }
+    .m-flow { fill: #0969da; } .m-vpn { fill: #1a7f37; } .m-dsk { fill: #bf8700; } .m-aux { fill: #6e7781; }
+    .badge { fill: #0969da; } .badge-t { fill: #ffffff; font-size: 11px; font-weight: 700; }
+    .tsl { fill: #3b44c4; font-size: 12px; font-weight: 600; }
+    .vpnl { fill: #1a7f37; font-size: 11.5px; font-weight: 600; }
+    .dskl { fill: #8a6100; font-size: 11.5px; font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .host { fill: #161b22; stroke: #30363d; }
+      .box { fill: #0d1117; stroke: #6e7681; }
+      .ts { fill: #1b1f3b; stroke: #7c86ff; }
+      .vpnbox, .vpnext { fill: #0f2a1a; stroke: #3fb950; }
+      .disk { fill: #2b2111; stroke: #d29922; }
+      .h, .t, .lbl { fill: #e6edf3; }
+      .s { fill: #9198a1; }
+      .flow { stroke: #4493f8; } .vpn { stroke: #3fb950; } .dsk { stroke: #d29922; } .aux { stroke: #8b949e; }
+      .m-flow { fill: #4493f8; } .m-vpn { fill: #3fb950; } .m-dsk { fill: #d29922; } .m-aux { fill: #8b949e; }
+      .badge { fill: #4493f8; } .badge-t { fill: #0d1117; }
+      .tsl { fill: #a5adff; } .vpnl { fill: #3fb950; } .dskl { fill: #d29922; }
+    }
+  </style>
+  <defs>
+    <marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="m-flow"/></marker>
+    <marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="m-vpn"/></marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="m-dsk"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="m-aux"/></marker>
+  </defs>
+
+  <rect class="bg" width="1000" height="640"/>
+  <text class="h" x="20" y="32">media-server media server</text>
+
+  <!-- You -->
+  <rect class="box" x="20" y="255" width="120" height="110" rx="12"/>
+  <text class="t" x="80" y="295" text-anchor="middle">You</text>
+  <text class="s" x="80" y="315" text-anchor="middle">browser · TV</text>
+  <text class="s" x="80" y="331" text-anchor="middle">phone · laptop</text>
+  <text class="s" x="80" y="347" text-anchor="middle">http://media-server</text>
+
+  <!-- Tailscale on the host -->
+  <rect class="ts" x="158" y="95" width="34" height="375" rx="17"/>
+  <text class="tsl" transform="translate(180 145) rotate(-90)" text-anchor="middle">Tailscale</text>
+  <text class="tsl" transform="translate(180 437) rotate(-90)" text-anchor="middle">or LAN</text>
+
+  <!-- Docker host -->
+  <rect class="host" x="205" y="50" width="615" height="570" rx="16"/>
+  <text class="lbl" x="220" y="72">Docker host · homeserver</text>
+
+  <!-- Row 1: request and search -->
+  <rect class="box" x="235" y="95" width="140" height="64" rx="10"/>
+  <text class="t" x="305" y="123" text-anchor="middle">Seerr</text>
+  <text class="s" x="305" y="141" text-anchor="middle">requests · :5055</text>
+
+  <rect class="box" x="425" y="95" width="160" height="64" rx="10"/>
+  <text class="t" x="505" y="123" text-anchor="middle">Sonarr · Radarr</text>
+  <text class="s" x="505" y="141" text-anchor="middle">TV shows · movies</text>
+
+  <rect class="box" x="635" y="95" width="170" height="64" rx="10"/>
+  <text class="t" x="720" y="123" text-anchor="middle">Prowlarr</text>
+  <text class="s" x="720" y="141" text-anchor="middle">indexers · DNS 1.1.1.1</text>
+
+  <rect class="box" x="635" y="185" width="170" height="50" rx="10"/>
+  <text class="t" x="720" y="206" text-anchor="middle">Byparr</text>
+  <text class="s" x="720" y="223" text-anchor="middle">Cloudflare solver</text>
+
+  <!-- Internet -->
+  <text class="lbl" x="917" y="80" text-anchor="middle">Internet</text>
+  <rect class="box" x="850" y="95" width="135" height="64" rx="10"/>
+  <text class="t" x="917" y="123" text-anchor="middle">Trackers</text>
+  <text class="s" x="917" y="141" text-anchor="middle">public indexers</text>
+
+  <rect class="vpnext" x="850" y="258" width="135" height="84" rx="10"/>
+  <text class="t" x="917" y="284" text-anchor="middle">ProtonVPN</text>
+  <text class="s" x="917" y="302" text-anchor="middle">WireGuard · France</text>
+  <text class="s" x="917" y="317" text-anchor="middle">server rotates</text>
+  <text class="s" x="917" y="332" text-anchor="middle">port forwarded</text>
+
+  <!-- Gluetun network namespace -->
+  <rect class="vpnbox" x="405" y="250" width="200" height="150" rx="12"/>
+  <text class="vpnl" x="417" y="270">Gluetun · kill switch</text>
+  <rect class="box" x="420" y="282" width="170" height="48" rx="9"/>
+  <text class="t" x="505" y="302" text-anchor="middle">qBittorrent</text>
+  <text class="s" x="505" y="319" text-anchor="middle">gluetun:8080</text>
+  <rect class="box" x="420" y="342" width="170" height="46" rx="9"/>
+  <text class="t" x="505" y="361" text-anchor="middle" style="font-size:12.5px">qbit-port-sync</text>
+  <text class="s" x="505" y="377" text-anchor="middle">applies the forwarded port</text>
+
+  <!-- Helpers -->
+  <rect class="box" x="235" y="270" width="140" height="56" rx="10"/>
+  <text class="t" x="305" y="293" text-anchor="middle">Subtitles</text>
+  <text class="s" x="305" y="311" text-anchor="middle">Bazarr · Translatarr</text>
+
+  <rect class="box" x="635" y="340" width="170" height="56" rx="10"/>
+  <text class="t" x="720" y="363" text-anchor="middle">Cleanuparr</text>
+  <text class="s" x="720" y="381" text-anchor="middle">removes stuck downloads</text>
+
+  <rect class="box" x="635" y="415" width="170" height="62" rx="10"/>
+  <text class="t" x="720" y="436" text-anchor="middle">cron</text>
+  <text class="s" x="720" y="453" text-anchor="middle">update-stack.sh at boot</text>
+  <text class="s" x="720" y="468" text-anchor="middle">indexer-janitor.py · 6 h</text>
+
+  <rect class="box" x="235" y="405" width="140" height="60" rx="10"/>
+  <text class="t" x="305" y="431" text-anchor="middle">Jellyfin</text>
+  <text class="s" x="305" y="449" text-anchor="middle">streams · :8096</text>
+
+  <!-- Disk -->
+  <rect class="disk" x="230" y="515" width="375" height="95" rx="12"/>
+  <rect class="box" x="245" y="533" width="150" height="50" rx="9"/>
+  <text class="t" x="320" y="554" text-anchor="middle">Library</text>
+  <text class="s" x="320" y="571" text-anchor="middle">movies · tv</text>
+  <rect class="box" x="440" y="533" width="150" height="50" rx="9"/>
+  <text class="t" x="515" y="554" text-anchor="middle">Downloads</text>
+  <text class="s" x="515" y="571" text-anchor="middle">qbittorrent/downloads</text>
+  <text class="dskl" x="417" y="599" text-anchor="middle">same disk · import = hardlink, no extra space</text>
+
+  <!-- Main flow -->
+  <path class="flow" d="M140,285 C175,285 200,127 233,127" marker-end="url(#af)"/>
+  <path class="flow" d="M375,127 L423,127" marker-end="url(#af)"/>
+  <path class="flow" d="M585,127 L633,127" marker-end="url(#af)"/>
+  <path class="flow" d="M805,127 L848,127" marker-end="url(#af)"/>
+  <path class="flow" d="M565,159 L565,280" marker-end="url(#af)"/>
+  <path class="vpn" d="M605,300 L848,300" marker-end="url(#av)"/>
+  <text class="vpnl" x="727" y="292" text-anchor="middle">encrypted tunnel only</text>
+  <path class="dsk" d="M505,400 L505,531" marker-end="url(#ad)"/>
+  <path class="dsk" d="M440,558 L397,558" marker-end="url(#ad)"/>
+  <path class="flow" d="M320,533 L320,467" marker-end="url(#af)"/>
+  <path class="flow" d="M235,435 C200,435 175,335 142,335" marker-end="url(#af)"/>
+
+  <!-- Helper links -->
+  <path class="aux" d="M720,159 L720,183" marker-end="url(#aa)"/>
+  <path class="aux" d="M805,210 C830,210 830,150 848,150" marker-end="url(#aa)"/>
+  <path class="aux" d="M635,368 L607,368" marker-end="url(#aa)"/>
+  <path class="aux" d="M235,298 L222,298 L222,558 L243,558" marker-end="url(#aa)"/>
+
+  <!-- Step badges -->
+  <circle class="badge" cx="400" cy="111" r="9"/><text class="badge-t" x="400" y="115" text-anchor="middle">1</text>
+  <circle class="badge" cx="610" cy="111" r="9"/><text class="badge-t" x="610" y="115" text-anchor="middle">2</text>
+  <circle class="badge" cx="580" cy="215" r="9"/><text class="badge-t" x="580" y="219" text-anchor="middle">3</text>
+  <circle class="badge" cx="418" cy="542" r="9"/><text class="badge-t" x="418" y="546" text-anchor="middle">4</text>
+  <circle class="badge" cx="336" cy="486" r="9"/><text class="badge-t" x="336" y="490" text-anchor="middle">5</text>
+
+  <!-- Legend -->
+  <text class="lbl" x="640" y="512">Steps</text>
+  <circle class="badge" cx="646" cy="527" r="7"/><text class="badge-t" x="646" y="531" text-anchor="middle" style="font-size:9px">1</text>
+  <text class="s" x="660" y="531">request to Sonarr/Radarr</text>
+  <circle class="badge" cx="646" cy="545" r="7"/><text class="badge-t" x="646" y="549" text-anchor="middle" style="font-size:9px">2</text>
+  <text class="s" x="660" y="549">search via Prowlarr</text>
+  <circle class="badge" cx="646" cy="563" r="7"/><text class="badge-t" x="646" y="567" text-anchor="middle" style="font-size:9px">3</text>
+  <text class="s" x="660" y="567">download through the VPN</text>
+  <circle class="badge" cx="646" cy="581" r="7"/><text class="badge-t" x="646" y="585" text-anchor="middle" style="font-size:9px">4</text>
+  <text class="s" x="660" y="585">hardlink into the library</text>
+  <circle class="badge" cx="646" cy="599" r="7"/><text class="badge-t" x="646" y="603" text-anchor="middle" style="font-size:9px">5</text>
+  <text class="s" x="660" y="603">stream over Tailscale</text>
+</svg>
