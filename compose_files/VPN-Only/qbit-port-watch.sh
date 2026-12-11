@@ -1,8 +1,8 @@
 #!/bin/sh
-# Watchdog for qBittorrent behind Gluetun. qBittorrent only listens on the addresses that exist when its
-# port is applied: if it starts before WireGuard is up, or the VPN reconnects, it stops listening on the
-# VPN IP and every transfer drops to 0. Checks every minute and re-applies the port only when that
-# listener is missing (qbit-port-sync.sh switches the port to 0 first, re-setting the same port is a no-op).
+# Watchdog for qBittorrent behind Gluetun. qBittorrent listens only on the addresses that exist when its
+# port is applied, so if it starts before WireGuard is up or the VPN reconnects, it stops listening on the
+# VPN IP and every transfer drops to 0. This loop checks every minute and re-applies the port when that
+# listener is missing. qbit-port-sync.sh sets the port to 0 first, because setting the same port again does nothing.
 set -- $(echo "${WIREGUARD_ADDR%%/*}" | tr . ' ')
 VPN_HEX=$(printf '%02X%02X%02X%02X' "$4" "$3" "$2" "$1")   # /proc/net/tcp writes IPv4 as little-endian hex
 while true; do

@@ -1,8 +1,8 @@
 services:
 
   # ── TAILSCALE ─────────────────────────────────────────────
-  # Runs in the host's network, like a host install: the server is "media-server" on the tailnet and every
-  # published port (Jellyfin, Seerr, the *arrs) is reachable at http://media-server:<port>. No router port opened.
+  # Runs in the host's network like a host install, so the server is "media-server" on the tailnet and every
+  # published port (Jellyfin, Seerr, the *arrs) answers at http://media-server:<port> with no port open on the router.
   tailscale:
     image: tailscale/tailscale:latest
     container_name: tailscale
@@ -69,8 +69,8 @@ services:
       - 46931:46931
       - 46931:46931/udp
     environment:
-      # Built-in ProtonVPN provider instead of one pinned server: on every reconnect Gluetun picks a
-      # random P2P server, so one dead server/endpoint can no longer take downloads down for days.
+      # Gluetun's ProtonVPN provider picks a random French P2P server on every reconnect,
+      # so a single dead server cannot stop the downloads.
       - VPN_SERVICE_PROVIDER=protonvpn
       - VPN_TYPE=wireguard
       - WIREGUARD_PRIVATE_KEY=${PRIVATE_KEY}
@@ -123,8 +123,8 @@ services:
     restart: unless-stopped
 
   # ── BYPARR ────────────────────────────────────────────────
-  # Cloudflare solver for Prowlarr (FlareSolverr-compatible API, still maintained). Prowlarr only uses it
-  # for indexers tagged "byparr" and only when it actually meets a Cloudflare challenge.
+  # Cloudflare solver for Prowlarr, maintained and compatible with the FlareSolverr API. Prowlarr sends a
+  # request through it only for indexers tagged "byparr", and only when the site answers with a challenge.
   byparr:
     image: ghcr.io/thephaseless/byparr:latest
     container_name: byparr
@@ -226,13 +226,13 @@ services:
   # Removes stuck downloads from the Sonarr/Radarr queue (stalled, failed import,
   # or "completed" with 0 bytes because qBittorrent excluded every file),
   # blocklists the release and triggers a new search.
-  # Web UI: http://<host>:11011  -  pinned to a minor version: patches only, no breaking changes.
+  # Web UI on port 11011. Pinned to the 2.11 minor version, so an update only brings patches.
   cleanuparr:
     image: ghcr.io/cleanuparr/cleanuparr:2.11
     container_name: cleanuparr
     environment:
       - PORT=11011
-      - PUID=0                  # download files are root-owned (like the rest of this stack); needed to move orphans
+      - PUID=0                  # download files belong to root, as everywhere in this stack, and orphans must be moved
       - PGID=0
       - TZ=${TZ}
     volumes:

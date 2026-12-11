@@ -2,7 +2,7 @@
 
 [Français](README-fr.md)
 
-My self-hosted Jellyfin and *arr stack. One compose file runs it all, every download goes through ProtonVPN, and Tailscale makes Jellyfin and Seerr reachable from anywhere. It started as a fork of [Morzomb/All-jellyfin-media-server](https://github.com/Morzomb/All-jellyfin-media-server) (MIT); the Byparr setup, the Tailscale approach and the screenshots come from [AlekNomu/jellyfin-media-server](https://github.com/AlekNomu/jellyfin-media-server).
+My self-hosted Jellyfin and *arr stack, in one compose file. Every download goes through ProtonVPN, and Tailscale makes Jellyfin and Seerr reachable from anywhere. It started as a fork of [Morzomb/All-jellyfin-media-server](https://github.com/Morzomb/All-jellyfin-media-server) (MIT); the Byparr setup, the Tailscale approach and the screenshots come from [AlekNomu/jellyfin-media-server](https://github.com/AlekNomu/jellyfin-media-server).
 
 The stack lives in [`compose_files/VPN-Only/`](compose_files/VPN-Only/).
 

@@ -217,7 +217,7 @@ class Janitor:
             indexers: Indexers from /indexer; their "enable" flag is updated in place.
             failing: Indexer id to its entry in /indexerstatus.
         """
-        # Forget ids deleted or re-enabled by hand since, so they are never re-enabled behind the user's back.
+        # Drop ids the user has since deleted or re-enabled by hand, so this script never re-enables them later.
         disabled_ids = {indexer["id"] for indexer in indexers if not indexer["enable"]}
         ours = self.state["disabled"] = [
             indexer_id for indexer_id in self.state["disabled"] if indexer_id in disabled_ids
